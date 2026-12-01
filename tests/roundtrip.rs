@@ -208,6 +208,39 @@ fn text_roundtrip_and_errors() {
 }
 
 #[test]
+fn thumb_too_big_for_readers_is_refused() {
+    // The largest thumb whose encrypted size stays within the limit reads back.
+    let largest = vec![1u8; LEGACY_THUMB_SIZE_LIMIT as usize - 16];
+    let encrypted = encrypt_file_bytes(
+        &KEY,
+        &IV,
+        b"data",
+        None,
+        Some((&largest, "image/jpeg")),
+        None,
+    )
+    .unwrap();
+    let decrypted = decrypt_file_bytes(&KEY, &encrypted).unwrap();
+    assert_eq!(decrypted.thumb, Some(largest));
+    assert_eq!(decrypted.data, b"data");
+
+    // A 1,000,000-byte thumb encrypts to 1,000,016 bytes, which readers would
+    // take for a legacy little-endian size: refused instead of unreadable.
+    let too_big = vec![1u8; 1_000_000];
+    assert!(matches!(
+        encrypt_file_bytes(
+            &KEY,
+            &IV,
+            b"data",
+            None,
+            Some((&too_big, "image/jpeg")),
+            None
+        ),
+        Err(Error::InvalidHeader(_))
+    ));
+}
+
+#[test]
 fn random_iv_is_random() {
     assert_ne!(random_iv().unwrap(), random_iv().unwrap());
 }

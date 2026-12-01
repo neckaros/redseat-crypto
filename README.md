@@ -85,6 +85,11 @@ other directions. Differences between writers, all read by `FileDecryptor`:
 | empty file | no data section | 16-byte padding block |
 | thumb size | big-endian | big-endian (old clients: little-endian; read like the TS reader does, see `LEGACY_THUMB_SIZE_LIMIT`) |
 
+Because a stored thumb size above `LEGACY_THUMB_SIZE_LIMIT` (999,999) is read as
+a legacy little-endian one, the encryptor refuses a thumb whose encrypted size
+would be over it (a thumb of 999,984 bytes or more) with `Error::InvalidHeader`,
+instead of writing a file no reader can open. The server writes no thumbs.
+
 ### Encrypted texts
 
 `base64url(iv) + "." + base64url(CBC(text key, iv, utf8))`, unpadded base64url:

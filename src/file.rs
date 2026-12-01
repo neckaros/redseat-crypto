@@ -12,7 +12,7 @@ use aes::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit, block_padding::Pk
 
 use crate::buffer::{Aes256CbcDec, Aes256CbcEnc, decrypt_buffer, encrypt_buffer};
 use crate::error::{Error, Result};
-use crate::header::{FileHeader, HEADER_SIZE, HEADER_SIZE_WITHOUT_IV};
+use crate::header::{FileHeader, HEADER_SIZE, HEADER_SIZE_WITHOUT_IV, LEGACY_THUMB_SIZE_LIMIT};
 use crate::key::{IV_SIZE, Iv, Key};
 
 const BLOCK: usize = 16;
@@ -36,6 +36,10 @@ pub struct FileEncryptor {
 
 impl FileEncryptor {
     /// Creates an encryptor. `thumb` is `(bytes, mime)`, `infos` usually JSON.
+    ///
+    /// Fails with [`Error::InvalidHeader`] when the encrypted thumb is over
+    /// [`LEGACY_THUMB_SIZE_LIMIT`] bytes (a thumb of 999,984 bytes or more),
+    /// because readers could not decode its size.
     pub fn new(
         key: &Key,
         iv: &Iv,
@@ -53,10 +57,21 @@ impl FileEncryptor {
             Some(infos) if !infos.is_empty() => encrypt_buffer(key, iv, infos.as_bytes()),
             _ => Vec::new(),
         };
+        // Readers take a thumb size above the limit for a legacy little-endian
+        // one (see `LEGACY_THUMB_SIZE_LIMIT`), so a bigger thumb would make a
+        // file that cannot be read back.
+        let thumb_size = u32::try_from(encrypted_thumb.len())
+            .ok()
+            .filter(|size| *size <= LEGACY_THUMB_SIZE_LIMIT)
+            .ok_or_else(|| {
+                Error::InvalidHeader(format!(
+                    "encrypted thumb of {} bytes is over the {LEGACY_THUMB_SIZE_LIMIT} bytes readers accept",
+                    encrypted_thumb.len()
+                ))
+            })?;
         let header = FileHeader {
             iv: *iv,
-            thumb_size: u32::try_from(encrypted_thumb.len())
-                .map_err(|_| Error::InvalidHeader("thumb larger than 4 GiB".into()))?,
+            thumb_size,
             infos_size: u32::try_from(encrypted_infos.len())
                 .map_err(|_| Error::InvalidHeader("infos larger than 4 GiB".into()))?,
             thumb_mime: thumb_mime.to_string(),
