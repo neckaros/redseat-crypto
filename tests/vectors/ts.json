@@ -1,0 +1,363 @@
+{
+  "source": "unmodified redseat-svelte packages/api/src/encryption.ts + crypto.ts (HEAD), run with bun",
+  "pattern": "byte i = (i * 7 + seed * 13 + 3) % 256",
+  "keys": [
+    {
+      "password": "",
+      "type": "file",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "a44b8f0cec6b0dcf5d2d264cfdbe170a"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "b433dadc59748024ac20fea58eb7eeba"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "e6c79ca1072d22b44e84372fdf8a0039847afbaa99512682af458e37f56fb115"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "e6c79ca1072d22b44e84372fdf8a00394204f340119b1811dbc82c70b66591e4ac8ef12f17b2de196aa0dabd01a66ae3"
+        }
+      ]
+    },
+    {
+      "password": "",
+      "type": "text",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "1ba374a71881f80e2322876a26f26235"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "666676325cbc7a88ef432c90076cab6c"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "a604da6cbbf5f81be0a1069dfe9c320bc8e15a782a921b743e55320b60479732"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "a604da6cbbf5f81be0a1069dfe9c320bc630e7c0924d376bd9ae7a1196ff81ceea112d8a25a7a557eef3169ce8eadab5"
+        }
+      ]
+    },
+    {
+      "password": "test",
+      "type": "file",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "bcb1141ab155c354e5e63e295e69e4fc"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "8e2093661a62170b0864bc078d5e063d"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "bb5e790b18fec0b2742501ed8f4bd8048b27be176a6948528ddac3fa44a22120"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "bb5e790b18fec0b2742501ed8f4bd804731aef66bddb1b21fbed4d7dc7613239dc4bf3cc016062027ab73fe3652e5194"
+        }
+      ]
+    },
+    {
+      "password": "test",
+      "type": "text",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "5129c686a7c9794edbb5d28c2c9a313d"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "859c5348bdd23a6850b748e595720fd3"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "9c0eb530f7360d12e8f082460ef089c58d8049dc1a5fcbced636f7955d503be1"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "9c0eb530f7360d12e8f082460ef089c531b2e45f682d576523be292056ffff510717559d1e379204f4e6c74648eb72f8"
+        }
+      ]
+    },
+    {
+      "password": "test-password-123",
+      "type": "file",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "75137771ef13f8d740697ecf915a1ba8"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "a4bf8dea81a7275702e3272b9ca98156"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "3ab9b006ce76effb5b2383ca954e88ec0164163e5e38f867456a2f087314d79d"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "3ab9b006ce76effb5b2383ca954e88ecb0f5afbbb27380195ab29bb1f52de561ae3a1aa28ac8907a9cae535ffea2ac7d"
+        }
+      ]
+    },
+    {
+      "password": "test-password-123",
+      "type": "text",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "13e57389a8ee3ee9921c6cb92bbddacf"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "a19ab4cfbba6d0244062006e18aa3fd3"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "c3b92e443ed69352971110750566ef751dd24288c605889b8374494fbf3617c1"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "c3b92e443ed69352971110750566ef759af6758390daf9aacf05fc48e4afa695428aa808274d9a2afe1f2252f6fadf6f"
+        }
+      ]
+    },
+    {
+      "password": "redseat-vectors",
+      "type": "file",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "2f527cd4b83b3e3dcf2d25e0dab28688"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "61605d114633da1e1d11f5aab1902b12"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "755bfa0c43eb3cb905563ec59aeb05f6744cca6f9a11a167083c34666b4cc943"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "755bfa0c43eb3cb905563ec59aeb05f6894bd0f1b82b5d4cb8c78d94839f8fbc39e0462f55338cda6b650e5e728e93ee"
+        }
+      ]
+    },
+    {
+      "password": "redseat-vectors",
+      "type": "text",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "650cd9e618d8ee3db252bdfa03a8ed19"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "d52cffdb02a51a0586a898043b0a6b87"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "66dce634d06dedb623ddad6f39ae3c2945cdde1ff6904941136ad438433f5081"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "66dce634d06dedb623ddad6f39ae3c2914905a2858e5756d75143a4412b6a4e1b69925ad20b289982eb8d6996f073470"
+        }
+      ]
+    },
+    {
+      "password": "unicode �\u0018世\u0018界\u0018🌍",
+      "type": "file",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "61e74cb1b8d07f7c7c69b8bdaa68966a"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "98ca98e4b62e53768f1cd99779055d4a"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "08b94575e16b05c53ce5a370b1fbb93e62f25f11927979f0cb1f10ad6a7a732f"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "08b94575e16b05c53ce5a370b1fbb93ef2e46086ac1475caada2423f38cbd2cca59eae3b5d3fba72e5d1229a3d3ed8fe"
+        }
+      ]
+    },
+    {
+      "password": "unicode �\u0018世\u0018界\u0018🌍",
+      "type": "text",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "buffers": [
+        {
+          "plaintext": "",
+          "ciphertext": "41ee0de40b568878216a6c527c069654"
+        },
+        {
+          "plaintext": "37",
+          "ciphertext": "d095f03a932dc1f1ba500f18e4583261"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0",
+          "ciphertext": "432dd526eca114ecf3bdd473d8c6abfa075a780e36b1bed849eca5e67981011b"
+        },
+        {
+          "plaintext": "373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb02091017",
+          "ciphertext": "432dd526eca114ecf3bdd473d8c6abfae54091dfd79e7c09e056e8302615d9e73edda6c90b458d18f04959f235948114"
+        }
+      ]
+    }
+  ],
+  "texts": [
+    {
+      "password": "redseat-vectors",
+      "text": "",
+      "encrypted": "G-w3FIUIoG-jiD5FZnzADQ.OzoJG00cG13ukGJy7dLLjQ"
+    },
+    {
+      "password": "redseat-vectors",
+      "text": "a",
+      "encrypted": "ciZvw4jXiZlF1V-0kv4HDw.fonPp2xse0hreewWcFsBXQ"
+    },
+    {
+      "password": "redseat-vectors",
+      "text": "Hello, World! This is a test message.",
+      "encrypted": "ALVq6H8td0ncYFABwkfGdA.oti9E4x5uzM0lObaxvkeH-T58R6tUSVFpMfnWLwaBAMe4CAr3Hkh5xJ--orLMkiy"
+    },
+    {
+      "password": "redseat-vectors",
+      "text": "Hello \u0018世\u0018界! \u0018🌍 �mojis",
+      "encrypted": "ket9znYilXMG1An5XmvVfA.BHswGP9LitWhNMjcnGX1WXk2jn2Z34_1FhnS8eZQh8E"
+    },
+    {
+      "password": "redseat-vectors",
+      "text": "folder/sub folder/photo 2024.jpg",
+      "encrypted": "p2trZuMiZGfZxbs7DKNkGw.JD8q-Iv-yYxgkjvRP-EBNGfJhd4tuWiuAkeZdND6b-kI6l6muRgB4COOflPenqKL"
+    }
+  ],
+  "filenames": [
+    {
+      "password": "redseat-vectors",
+      "filename": "photo.jpg",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "encrypted": "WPlzMIDECQEywEzclytz2A"
+    },
+    {
+      "password": "redseat-vectors",
+      "filename": "Vid�o de vacances 2024.mp4",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "encrypted": "QhS9Tw72QseG6PlJHbhfxQX-1--k-gm9tp6tspcWkcM"
+    }
+  ],
+  "files": [
+    {
+      "name": "ts file with thumb",
+      "password": "redseat-vectors",
+      "plaintext_len": 1000,
+      "plaintext_seed": 1,
+      "thumb": "1d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a",
+      "thumb_mime": "image/jpeg",
+      "mime": "image/png",
+      "filename": "img.png",
+      "result_filename": "v8717PYblbF0CsDpBAKo7w",
+      "result_ivb64": "tPLyRvMpMRTss3Qoel6s7Q==",
+      "result_thumbsize": 304,
+      "blob": "b4f2f246f3293114ecb374287a5eaced0000013000000000696d6167652f6a70656700000000000000000000000000000000000000000000696d6167652f706e6700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000859ab3bbe3254f2615938703a84f772ebbbf3b9b9accc234e953c842da23ba58a7b427c80f671a05fec786110c8d8d206bb47062403e517e2f9111599482d7ae007e1cb146f6a45b902f52a8d4d2200fdb09623a25229d9e1a57aa5a83b93b29c7ee2fc3656fc91f46824c19fa794c06d6be83ff21f6161e376b24400ab1a162ff5961b9f78491fea17f237e735fb6470ed6ea61b6f9855c75b5a73a0bfd5e2e2236c05a64a097f71c762e2484069789c23df4e95b7d47349d69cf1fbbd96531b2b61af7ba3f8dd28f48ab101d0214be751690ad3969eaee7f5840ce4adf727bedbd26a8088fe009905b6b8b78bcc3ed14ae88785d600c8d1c3467b9e53a31d89c59f10797a835a39dfb28559f5f9bfab90954f0626e19853cf38908a2ae607a51c98b859d0e12cdbe701e9f557eb0bf4a5a5053518dd0060711252480d81fd48511fc8b248255109ccdd8783721431ca0f528780bdc35dcb1a536b9868bfa3d74049992e9f600de31e907d36f05096bb7670b692a9b33bc2ea888829c4d7e74bfd539adcd73d7fed8339b01632debc81b519a2d354a71dc609a4314138c69d34c49d41c73166f6e175bd36ade008c8b72c87cb685cef1b576e93b5f67d8040dc1612ba85d09f3001adea838b4a2f9f5d182fcb5ca94b9d1641cd3256d7ada0869ac22d69362925fc2d685cc99c3d34183c5921928f3c7090fbb8f43de9c283a61ab7932d94395228744e0801d5e9f2479b7a2640253deb1dff5f51b698873c1b71200ca84d256396523b6917795d3cf76cd7ba854c5ddadbe6d07bdf8d1b1e04b641453e3849f6d5c5ea591e83ca0912870da1b89e684049c0f92168f7a038eafa67d58a348c07f5d9f43c9d3c355829e59f11e8afc48b4e820a90ca0112fea767e8e98394e1ff57e637a645852692996097bdd14ce632855b994629e4875d4864752624c4501a6e2da0854ad416e9ba6de605c4b7d7895b5969e0239188b7697a8e7833a3783dcd4df67906d87ef34b8ed61bce059513f69fca7734b6c0c8c823bb27223d729cac241ba23820f4ec94074dac8f0b482470ac2699102e8e206d15acc887a64771510aa62a28fc3c9cefa36dbb6af6b2ced0badc1c0ebc045fa4e15ff28f1d56b17bcc98ea4c405a080076b74699ffeb6951e8d5580eeb6128c2a6507b37b2b4cc07f2036cfeaf72da749f0dab6d72089406b0eb44d897112e25f8d2b95f02ebf37a863223a3e22c6e4c1777b65816d2edeb9889d608268d9ec0ffe397122da8ca98e5ca0f81fa1b9507b81bf0ede259c105b61e5db81dd0db9eec01d71a392834f137574c87d6c0ddd2b39a1115b3a056d92e43cd56e7f46b02e929bbdfc7657a7c29b25f459ce64a6b2b08c14cd5137700592ed3bb78a8c764fd8f55c661dac17543a81b573c8b2b2e937142972d88d1abfada3c4a54080748a5f4dca1422b8a21f3020643c6ea2a2baea9ac7c7f3bad140e5c59554446376407340953989e0303a213f5afffc68636b05a11ea39dacb067043a063e5df8189d997aa9e024db372c1cc382fb40b26f2e44ccd59f49f70b86a939eae92438f259b6c2960997ca0887c64bfb6a02ee2a4e4cdce7838b68d8aa0055538a01dd9a9740d1f3575f732534019c119e092103bc2f142b6eace9f9b0b10a71ac0d28a5257f8bc51a2398ac3ffc80ebaa42eee8e06ddeacac425fea3f90b0b733e01e891a09a109963aadc44013f74fb47c8d2397b06ebeb9a665af9d453b101f5db6117886040305eed140e198fcb557bfc148eeef46741257ddfb0173df2f50659b8dc1000f562c188eade60fda71ce4a4326f943d41db63456937cbd88659eb86e96"
+    },
+    {
+      "name": "ts file with empty thumb",
+      "password": "redseat-vectors",
+      "plaintext_len": 17,
+      "plaintext_seed": 1,
+      "thumb": "",
+      "thumb_mime": "",
+      "mime": "application/pdf",
+      "filename": "doc.pdf",
+      "result_filename": "vu6tS1SHOOkbYVou--GE2Q",
+      "result_ivb64": "RtsdAixvjfizlEcqtlMqFA==",
+      "result_thumbsize": 16,
+      "blob": "46db1d022c6f8df8b394472ab6532a14000000100000000000000000000000000000000000000000000000000000000000000000000000006170706c69636174696f6e2f70646600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000532a00129e99d45c0262b513de3fffd11313117754682ca63c636c9369fc76d07d8d1f74e1b2415e0623d8efb6c75d5d"
+    },
+    {
+      "name": "ts empty file",
+      "password": "redseat-vectors",
+      "plaintext_len": 0,
+      "plaintext_seed": 1,
+      "thumb": "1d242b323940474e555c636a71787f868d949ba2",
+      "thumb_mime": "image/webp",
+      "mime": "text/plain",
+      "filename": "empty.txt",
+      "result_filename": "3wny5nCvpiYTGmOfh7lwmg",
+      "result_ivb64": "0wnoqWL4hxa/TBejuRwHyg==",
+      "result_thumbsize": 32,
+      "blob": "d309e8a962f88716bf4c17a3b91c07ca0000002000000000696d6167652f7765627000000000000000000000000000000000000000000000746578742f706c61696e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d5ebd3e1ab4df35c38e79bf2ae67350e3baa0545897e0925f85e400b1f66b17f8f53991fbc34aa0acefcc6e0c90f2eeb"
+    }
+  ],
+  "ts_reads_server": [
+    {
+      "name": "1 byte, no metadata",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "15 bytes",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "16 bytes (full padding block)",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "17 bytes, 1-byte chunks",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "100 bytes with thumb",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "1000 bytes with thumb and infos",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "4097 bytes, infos only, 16-byte chunks",
+      "file_ok": true,
+      "thumb_ok": true
+    },
+    {
+      "name": "4096 bytes, thumb 32 bytes, 1000-byte chunks",
+      "file_ok": true,
+      "thumb_ok": true
+    }
+  ]
+}
