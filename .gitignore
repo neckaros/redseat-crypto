@@ -1,3 +1,6 @@
 /target
-test_data/*
 .DS_Store
+/tools/vectors/server/target
+/tools/vectors/server/Cargo.lock
+/tools/vectors/server/server_vectors.json
+/tools/vectors/server/src/encryption.rs
