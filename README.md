@@ -147,11 +147,19 @@ Behaviour changes from the server code:
 
 ## wasm
 
-The core has no runtime dependency; random numbers come from `getrandom`, with
-its `wasm_js` backend (`crypto.getRandomValues`) on `wasm32-unknown-unknown`.
+The core has no runtime dependency; random numbers come from `getrandom`. With
+the default feature `wasm_js`, it uses `crypto.getRandomValues` (through
+`wasm-bindgen`) on `wasm32-unknown-unknown`; the feature does nothing on other
+targets.
+
+Without it (`default-features = false`), nothing brings `wasm-bindgen`, and the
+host must supply a getrandom backend: build with
+`--cfg getrandom_backend="custom"` and define the custom backend (see the
+[getrandom docs](https://docs.rs/getrandom/0.3/#custom-backend)).
 
 ```sh
 cargo check --target wasm32-unknown-unknown
+RUSTFLAGS='--cfg getrandom_backend="custom"'   cargo check --target wasm32-unknown-unknown --no-default-features
 ```
 
 ## Tests
