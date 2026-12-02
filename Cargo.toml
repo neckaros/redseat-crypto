@@ -1,6 +1,6 @@
 [package]
 name = "redseat-crypto"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
@@ -14,7 +14,11 @@ categories = ["cryptography"]
 exclude = ["tools/"]
 
 [features]
-default = []
+default = ["wasm_js"]
+# Random numbers from `crypto.getRandomValues` (through `wasm-bindgen`) on
+# `wasm32-unknown-unknown`. No effect on other targets. Without it, a wasm build
+# needs a getrandom backend from its host (`--cfg getrandom_backend="custom"`).
+wasm_js = ["getrandom/wasm_js"]
 # Async adapters (AsyncRead/AsyncWrite) used by the Redseat server.
 tokio = ["dep:tokio"]
 
@@ -29,9 +33,6 @@ base64 = "0.22.1"
 thiserror = "2"
 getrandom = "0.3.4"
 tokio = { version = "1", default-features = false, features = ["io-util", "fs"], optional = true }
-
-[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
-getrandom = { version = "0.3.4", features = ["wasm_js"] }
 
 [dev-dependencies]
 hex = "0.4"
