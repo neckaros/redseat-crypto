@@ -22,7 +22,7 @@ wasm_js = ["getrandom/wasm_js"]
 # Async adapters (AsyncRead/AsyncWrite) used by the Redseat server.
 tokio = ["dep:tokio"]
 # The X25519 key of a device (`device`), for what devices send each other.
-device = ["dep:x25519-dalek"]
+device = ["dep:x25519-dalek", "dep:zeroize"]
 
 [dependencies]
 # Same RustCrypto releases as the Redseat server, so both share one build.
@@ -35,6 +35,7 @@ base64 = "0.22.1"
 thiserror = "2"
 getrandom = "0.3.4"
 x25519-dalek = { version = "2.0.1", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
+zeroize = { version = "1.8", default-features = false, features = ["alloc"], optional = true }
 tokio = { version = "1", default-features = false, features = ["io-util", "fs"], optional = true }
 
 [dev-dependencies]

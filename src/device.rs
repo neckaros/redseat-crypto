@@ -7,6 +7,7 @@
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use x25519_dalek::{PublicKey, StaticSecret};
+use zeroize::Zeroizing;
 
 use crate::error::Result;
 use crate::key::{KEY_SIZE, key_from_slice};
@@ -20,19 +21,22 @@ impl DeviceKey {
     /// A new key, from the operating system's random generator (or
     /// `crypto.getRandomValues` on wasm).
     pub fn generate() -> Result<Self> {
-        let mut secret = [0u8; KEY_SIZE];
-        getrandom::fill(&mut secret)?;
-        Ok(DeviceKey(StaticSecret::from(secret)))
+        let mut secret = Zeroizing::new([0u8; KEY_SIZE]);
+        getrandom::fill(secret.as_mut_slice())?;
+        Ok(DeviceKey(StaticSecret::from(*secret)))
     }
 
     /// The key [`Self::secret_text`] wrote.
     pub fn from_secret_text(text: &str) -> Result<Self> {
-        let secret = URL_SAFE_NO_PAD.decode(text)?;
-        Ok(DeviceKey(StaticSecret::from(key_from_slice(&secret)?)))
+        // Decoded in a buffer cleared when it goes, also when the text turns out wrong.
+        let mut secret = Zeroizing::new(Vec::new());
+        URL_SAFE_NO_PAD.decode_vec(text, &mut secret)?;
+        let secret = Zeroizing::new(key_from_slice(&secret)?);
+        Ok(DeviceKey(StaticSecret::from(*secret)))
     }
 
     /// The private key in base64url, 43 characters: only for the device's own secure
-    /// storage. Never log or send it.
+    /// storage. Never log or send it. The text is the caller's: it isn't cleared.
     pub fn secret_text(&self) -> String {
         URL_SAFE_NO_PAD.encode(self.0.as_bytes())
     }
