@@ -13,7 +13,8 @@
 //! - [`ctr`]: AES-256-CTR files of password-protected libraries, with random
 //!   access for range requests.
 //! - [`sizes`]: encrypted size calculations.
-//! - `device` (feature `device`): the X25519 key pair of a device.
+//! - `device` (feature `device`): the key pair of a device (X-Wing: X25519 and
+//!   ML-KEM-768 together).
 //! - `tokio` (feature `tokio`): the async adapters used by the server.
 //!
 //! The core is synchronous, free of any async runtime and builds for

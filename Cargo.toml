@@ -2,7 +2,7 @@
 name = "redseat-crypto"
 version = "0.2.3"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.87"
 license = "MIT OR Apache-2.0"
 authors = ["arnaud jezequel"]
 description = "Redseat encryption formats (AES-256-CBC media files, AES-256-CTR library files, PBKDF2 keys) shared by the server and clients"
@@ -21,8 +21,9 @@ default = ["wasm_js"]
 wasm_js = ["getrandom/wasm_js"]
 # Async adapters (AsyncRead/AsyncWrite) used by the Redseat server.
 tokio = ["dep:tokio"]
-# The X25519 key of a device (`device`), for what devices send each other.
-device = ["dep:x25519-dalek", "dep:zeroize"]
+# The key of a device (`device`), for what devices send each other: X-Wing, the
+# post-quantum hybrid of X25519 and ML-KEM-768.
+device = ["dep:x-wing", "dep:ml-kem", "dep:zeroize"]
 
 [dependencies]
 # Same RustCrypto releases as the Redseat server, so both share one build.
@@ -34,7 +35,9 @@ sha1 = { version = "0.10.6", default-features = false }
 base64 = "0.22.1"
 thiserror = "2"
 getrandom = "0.3.4"
-x25519-dalek = { version = "2.0.1", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
+x-wing = { version = "0.1.1", default-features = false, features = ["zeroize"], optional = true }
+# Only a floor for `x-wing`: the releases before 0.3.7 miss timing and clearing fixes.
+ml-kem = { version = "0.3.7", default-features = false, optional = true }
 zeroize = { version = "1.8", default-features = false, features = ["alloc"], optional = true }
 tokio = { version = "1", default-features = false, features = ["io-util", "fs"], optional = true }
 

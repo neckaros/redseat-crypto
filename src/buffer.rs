@@ -17,7 +17,7 @@ pub fn encrypt_buffer(key: &Key, iv: &Iv, data: &[u8]) -> Vec<u8> {
 
 /// Decrypts AES-256-CBC data and removes its PKCS#7 padding.
 pub fn decrypt_buffer(key: &Key, iv: &Iv, data: &[u8]) -> Result<Vec<u8>> {
-    if data.is_empty() || data.len() % 16 != 0 {
+    if data.is_empty() || !data.len().is_multiple_of(16) {
         return Err(Error::InvalidCiphertextLength(data.len()));
     }
     Aes256CbcDec::new(key.into(), iv.into())

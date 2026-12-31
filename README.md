@@ -119,10 +119,14 @@ let mut range = CtrDecryptReader::new_at_offset(input_at_16_plus_offset, &key, &
 
 ## Feature `device`
 
-`device::DeviceKey`, the X25519 key pair of a device, for what a user's devices will
-send each other encrypted. Both keys are written as unpadded base64url (43
-characters): `secret_text` for the device's own secure storage, `public_text` for the
-others. RFC 7748 vectors are in its tests.
+`device::DeviceKey`, the key pair of a device, for what a user's devices will send each
+other encrypted. It is an [X-Wing](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/)
+key: X25519 and ML-KEM-768 together, so reading what is sent to the device takes breaking
+both. X25519 alone would not do: a quantum computer could later read what was recorded.
+
+Both keys are written as unpadded base64url: `secret_text` (a 32-byte seed, 43 characters)
+for the device's own secure storage, `public_text` (1216 bytes, 1622 characters) for the
+others. The draft's vectors are in its tests.
 
 ```rust
 use redseat_crypto::device::DeviceKey;
@@ -184,8 +188,9 @@ cargo test --features tokio
 cargo test --features device
 ```
 
-`tests/vectors/*.json` were produced by the server code and the TS client; see
-`tools/vectors/README.md` to regenerate them.
+`tests/vectors/server.json` and `ts.json` were produced by the server code and the TS
+client; see `tools/vectors/README.md` to regenerate them. `xwing.json` holds the vectors of
+the X-Wing draft.
 
 ## License
 
