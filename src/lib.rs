@@ -13,6 +13,7 @@
 //! - [`ctr`]: AES-256-CTR files of password-protected libraries, with random
 //!   access for range requests.
 //! - [`sizes`]: encrypted size calculations.
+//! - `device` (feature `device`): the X25519 key pair of a device.
 //! - `tokio` (feature `tokio`): the async adapters used by the server.
 //!
 //! The core is synchronous, free of any async runtime and builds for
@@ -25,6 +26,8 @@
 
 pub mod buffer;
 pub mod ctr;
+#[cfg(feature = "device")]
+pub mod device;
 mod error;
 pub mod file;
 pub mod header;

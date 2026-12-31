@@ -117,6 +117,20 @@ let mut range = CtrDecryptReader::new_at_offset(input_at_16_plus_offset, &key, &
 `estimated_encrypted_size(file, thumb, infos)` (whole CBC media file, exact),
 `ctr_encrypted_size`, `ctr_plaintext_size`.
 
+## Feature `device`
+
+`device::DeviceKey`, the X25519 key pair of a device, for what a user's devices will
+send each other encrypted. Both keys are written as unpadded base64url (43
+characters): `secret_text` for the device's own secure storage, `public_text` for the
+others. RFC 7748 vectors are in its tests.
+
+```rust
+use redseat_crypto::device::DeviceKey;
+
+let key = DeviceKey::generate()?;
+let same = DeviceKey::from_secret_text(&key.secret_text())?;
+```
+
 ## Feature `tokio`
 
 `redseat_crypto::tokio` keeps the names of the server's `encryption.rs`:
@@ -167,6 +181,7 @@ RUSTFLAGS='--cfg getrandom_backend="custom"'   cargo check --target wasm32-unkno
 ```sh
 cargo test
 cargo test --features tokio
+cargo test --features device
 ```
 
 `tests/vectors/*.json` were produced by the server code and the TS client; see

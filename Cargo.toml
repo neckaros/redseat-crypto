@@ -1,6 +1,6 @@
 [package]
 name = "redseat-crypto"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
@@ -21,6 +21,8 @@ default = ["wasm_js"]
 wasm_js = ["getrandom/wasm_js"]
 # Async adapters (AsyncRead/AsyncWrite) used by the Redseat server.
 tokio = ["dep:tokio"]
+# The X25519 key of a device (`device`), for what devices send each other.
+device = ["dep:x25519-dalek"]
 
 [dependencies]
 # Same RustCrypto releases as the Redseat server, so both share one build.
@@ -32,6 +34,7 @@ sha1 = { version = "0.10.6", default-features = false }
 base64 = "0.22.1"
 thiserror = "2"
 getrandom = "0.3.4"
+x25519-dalek = { version = "2.0.1", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
 tokio = { version = "1", default-features = false, features = ["io-util", "fs"], optional = true }
 
 [dev-dependencies]
