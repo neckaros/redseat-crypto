@@ -98,7 +98,11 @@ pub fn decrypt_record(
 /// The id of the key an encrypted text or record was written with, to know which ones are
 /// left to encrypt again after a new master key.
 pub fn text_key_id(text: &str) -> Result<KeyId> {
-    Ok(split_id(&decode(text, PREFIX, MAX_TEXT + OVERHEAD)?)?.0)
+    let bytes = decode(text, PREFIX, MAX_TEXT + OVERHEAD)?;
+    if bytes.len() < OVERHEAD {
+        return Err(Error::InvalidFormat("encrypted text too short"));
+    }
+    Ok(split_id(&bytes)?.0)
 }
 
 /// What the server gets in place of the SHA-256 of a file: the same file gives the same

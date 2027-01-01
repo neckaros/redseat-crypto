@@ -28,11 +28,15 @@ impl ObjectHeader {
 
 /// `Write` adapter that writes an object. [`Self::finish`] must be called: without it, the
 /// object is refused by readers.
+///
+/// A write that failed can be tried again: what is encrypted and not written yet is kept.
 #[derive(Debug)]
 pub struct ObjectWriter<W: Write> {
     inner: W,
     encryptor: ObjectEncryptor,
     out: Vec<u8>,
+    /// Bytes of `out` already written.
+    written: usize,
 }
 
 impl<W: Write> ObjectWriter<W> {
@@ -42,29 +46,46 @@ impl<W: Write> ObjectWriter<W> {
             inner,
             encryptor,
             out: Vec::new(),
+            written: 0,
         }
     }
 
-    /// Writes the last chunk, flushes and returns the inner writer.
+    /// Writes the last chunk, flushes and returns the inner writer. After an error, the
+    /// object isn't complete.
     pub fn finish(mut self) -> Result<W> {
-        self.out.clear();
+        self.write_out()?;
         self.encryptor.finish_into(&mut self.out)?;
-        self.inner.write_all(&self.out)?;
-        self.inner.flush()?;
+        self.flush()?;
         Ok(self.inner)
+    }
+
+    fn write_out(&mut self) -> io::Result<()> {
+        while self.written < self.out.len() {
+            match self.inner.write(&self.out[self.written..]) {
+                Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
+                Ok(n) => self.written += n,
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
+                Err(error) => return Err(error),
+            }
+        }
+        self.out.clear();
+        self.written = 0;
+        Ok(())
     }
 }
 
 impl<W: Write> Write for ObjectWriter<W> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        self.out.clear();
-        self.encryptor.update_into(buf, &mut self.out)?;
-        self.inner.write_all(&self.out)?;
-        Ok(buf.len())
+        // Before anything new is encrypted, so that an error here has taken nothing of `buf`.
+        self.write_out()?;
+        let now = &buf[..buf.len().min(READ_SIZE)];
+        self.encryptor.update_into(now, &mut self.out)?;
+        Ok(now.len())
     }
 
-    /// Flushes the inner writer. The chunk being filled isn't written before it is full.
+    /// Flushes what is encrypted. The chunk being filled isn't written before it is full.
     fn flush(&mut self) -> io::Result<()> {
+        self.write_out()?;
         self.inner.flush()
     }
 }
@@ -98,6 +119,7 @@ impl<R: Read> Read for ObjectReader<R> {
         if buf.is_empty() {
             return Ok(0);
         }
+        self.state.check()?;
         loop {
             if let Some(ready) = self.state.take(buf.len()) {
                 buf[..ready.len()].copy_from_slice(ready);
@@ -128,6 +150,8 @@ pub(super) struct ReadState {
     given: usize,
     /// Everything was read, and passed.
     ended: bool,
+    /// The data isn't right: nothing more is read or given.
+    failed: bool,
 }
 
 impl ReadState {
@@ -138,6 +162,16 @@ impl ReadState {
             plain: Vec::new(),
             given: 0,
             ended: false,
+            failed: false,
+        }
+    }
+
+    /// To call before each read: an error that was given isn't followed by data.
+    pub(super) fn check(&self) -> Result<()> {
+        if self.failed {
+            Err(Error::Damaged)
+        } else {
+            Ok(())
         }
     }
 
@@ -159,13 +193,14 @@ impl ReadState {
     pub(super) fn give(&mut self, stored: &[u8]) -> Result<()> {
         self.plain.clear();
         self.given = 0;
-        if stored.is_empty() {
-            self.decryptor.finish_into(&mut self.plain)?;
-            self.ended = true;
-            Ok(())
+        let result = if stored.is_empty() {
+            self.decryptor.finish_into(&mut self.plain)
         } else {
             self.decryptor.update_into(stored, &mut self.plain)
-        }
+        };
+        self.failed = result.is_err();
+        self.ended = stored.is_empty() && !self.failed;
+        result
     }
 }
 

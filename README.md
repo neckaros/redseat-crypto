@@ -134,10 +134,12 @@ let keyring = OpenKeyring::create("library id", "passphrase", None)?;
 let paper = keyring.keys().current.recovery_key();          // 56 characters to write down
 let opened = Keyring::parse(keyring.keyring().as_bytes())?.open("passphrase")?;
 opened.check_known(&what_this_device_remembers)?;           // not an older one
-let keys = opened.keys();
+let to_keep = opened.to_remember("library id");             // none for the keyring of another library
+let keys = opened.keys();                                   // to read
+let key = opened.writing_key("library id")?;                // to write
 
 // Files. The reader says what it expects.
-let mut writer = ObjectWriter::new(output, ObjectEncryptor::new(&Subject::media("id"), &keys.current)?);
+let mut writer = ObjectWriter::new(output, ObjectEncryptor::new(&Subject::media("id"), key)?);
 std::io::copy(&mut input, &mut writer)?;
 writer.finish()?;                                           // without it, the file is refused
 
@@ -151,9 +153,9 @@ let cipher = header.cipher(&[Subject::media("id")], keys)?;
 let decryptor = ObjectDecryptor::range(cipher, &layout, 1_000_000..2_000_000)?;
 
 // Names, the record of a media, and what stands for the hash of its file.
-let name = encrypt_text(&keys.current, ItemType::Tag, "Holidays")?;
-let record = encrypt_record(&keys.current, "id", &json_object)?;
-let hash = keyed_hash(&keys.current, &sha256);
+let name = encrypt_text(key, ItemType::Tag, "Holidays")?;
+let record = encrypt_record(key, "id", &json_object)?;
+let hash = keyed_hash(key, &sha256);
 ```
 
 | | |

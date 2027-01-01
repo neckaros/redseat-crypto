@@ -303,7 +303,8 @@ gives its key id. The v1 keys are the two 32-byte keys made from the v1 passphra
 
 ### 5.4 Writing
 
-The client sends the keyring with the revision it read. The server accepts it only if that is still the one
+The client sends the keyring with the revision it read. The server accepts it only if its library id is the
+one of this library, if that revision is still the one
 it has, and if the new revision is exactly one more; the first keyring has revision 1 and is accepted only
 if the library has none. The server reads the revision in clear and can't forge it.
 

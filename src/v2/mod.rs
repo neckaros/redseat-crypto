@@ -21,10 +21,10 @@
 //!
 //! # fn main() -> Result<()> {
 //! let keyring = OpenKeyring::create("library id", "a long passphrase", None)?;
-//! let keys = keyring.keys();
+//! let (keys, key) = (keyring.keys(), keyring.writing_key("library id")?);
 //!
 //! let subject = Subject::media("media id");
-//! let stored = encrypt_object(&subject, &keys.current, b"the file")?;
+//! let stored = encrypt_object(&subject, key, b"the file")?;
 //! assert_eq!(decrypt_object(&stored, &[subject], keys)?, b"the file");
 //! # Ok(())
 //! # }

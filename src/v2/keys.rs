@@ -188,7 +188,7 @@ fn recovery_check(bytes: &[u8; RECOVERY_SIZE]) -> [u8; 2] {
 
 /// The two keys of the first version, made from a library's former password. Cleared from
 /// memory when dropped.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct V1Keys {
     /// Files ([`crate::derive_key`]).
     pub file: Key,
@@ -205,6 +205,14 @@ impl V1Keys {
         }
     }
 }
+
+impl PartialEq for V1Keys {
+    fn eq(&self, other: &Self) -> bool {
+        (self.file.ct_eq(&other.file) & self.text.ct_eq(&other.text)).into()
+    }
+}
+
+impl Eq for V1Keys {}
 
 impl Drop for V1Keys {
     fn drop(&mut self) {

@@ -148,15 +148,17 @@ impl Keyring {
         &self.library
     }
 
-    /// For the server: whether it can take the place of the keyring it has, so that two
-    /// devices don't undo what the other did. The first one has revision 1.
-    pub fn can_replace(&self, stored: Option<&Keyring>) -> bool {
-        stored.map_or(0, Keyring::revision).checked_add(1) == Some(self.revision)
+    /// For the server: whether it can take the place of the keyring it has for this library,
+    /// so that two devices don't undo what the other did. The first one has revision 1.
+    pub fn can_replace(&self, library: &str, stored: Option<&Keyring>) -> bool {
+        let revision = stored.map_or(0, Keyring::revision).checked_add(1);
+        self.library == library && revision == Some(self.revision)
     }
 
     /// Opens it with the passphrase. Takes about 0.1 s and 64 MiB: not for an async thread.
     ///
-    /// Then compare it with what the device remembers ([`OpenKeyring::check_known`]).
+    /// Then compare it with what the device remembers ([`OpenKeyring::check_known`]), and
+    /// write only with [`OpenKeyring::writing_key`].
     pub fn open(&self, passphrase: &str) -> Result<OpenKeyring> {
         let master = self
             .slot
@@ -259,7 +261,7 @@ impl OpenKeyring {
             older: Vec::new(),
             v1,
         };
-        let slot = PasswordSlot::create(passphrase, SlotUse::Keyring(library), &keys.current)?;
+        let slot = new_slot(library, passphrase, &keys)?;
         Self::write(library, 1, slot, keys, Vec::new(), random)
     }
 
@@ -268,9 +270,19 @@ impl OpenKeyring {
         &self.keyring
     }
 
-    /// The keys of the library.
+    /// The keys, to read. To write, see [`Self::writing_key`].
     pub fn keys(&self) -> &LibraryKeys {
         &self.keys
+    }
+
+    /// The key to write in this library with, refused ([`Error::WrongObject`]) when the
+    /// keyring is the one of another library id: see [`Self::to_remember`].
+    pub fn writing_key(&self, library: &str) -> Result<&MasterKey> {
+        if self.keyring.library == library {
+            Ok(&self.keys.current)
+        } else {
+            Err(Error::WrongObject)
+        }
     }
 
     /// Checks that it isn't older than the one this device knows.
@@ -300,7 +312,7 @@ impl OpenKeyring {
 
     /// The same keys behind another passphrase.
     pub fn with_passphrase(&self, passphrase: &str) -> Result<Self> {
-        let slot = self.slot(&self.keyring.library, passphrase, &self.keys.current)?;
+        let slot = new_slot(&self.keyring.library, passphrase, &self.keys)?;
         self.next(&self.keyring.library, slot, self.keys.clone())
     }
 
@@ -312,7 +324,7 @@ impl OpenKeyring {
             ..self.keys.clone()
         };
         keys.older.push(self.keys.current.clone());
-        let slot = self.slot(&self.keyring.library, passphrase, &keys.current)?;
+        let slot = new_slot(&self.keyring.library, passphrase, &keys)?;
         self.next(&self.keyring.library, slot, keys)
     }
 
@@ -324,7 +336,7 @@ impl OpenKeyring {
             let current = SlotUse::Keyring(&self.keyring.library);
             self.keyring.slot.open(passphrase, current)?;
         }
-        let slot = self.slot(library, passphrase, &self.keys.current)?;
+        let slot = new_slot(library, passphrase, &self.keys)?;
         self.next(library, slot, self.keys.clone())
     }
 
@@ -334,11 +346,12 @@ impl OpenKeyring {
             v1: None,
             ..self.keys.clone()
         };
-        self.next(&self.keyring.library, self.keyring.slot.clone(), keys)
-    }
-
-    fn slot(&self, library: &str, passphrase: &str, key: &MasterKey) -> Result<PasswordSlot> {
-        PasswordSlot::create(passphrase, SlotUse::Keyring(library), key)
+        let next = self.next(&self.keyring.library, self.keyring.slot.clone(), keys)?;
+        Ok(Self {
+            // The same slot, so a passphrase that was lost still is.
+            without_passphrase: self.without_passphrase,
+            ..next
+        })
     }
 
     fn next(&self, library: &str, slot: PasswordSlot, keys: LibraryKeys) -> Result<Self> {
@@ -398,6 +411,15 @@ impl OpenKeyring {
             without_passphrase: false,
         })
     }
+}
+
+/// What the reader would refuse is checked before the passphrase, which takes time.
+fn new_slot(library: &str, passphrase: &str, keys: &LibraryKeys) -> Result<PasswordSlot> {
+    short_text(library.as_bytes())?;
+    if keys.older.len() > MAX_OLDER {
+        return Err(Error::InvalidFormat("older keys"));
+    }
+    PasswordSlot::create(passphrase, SlotUse::Keyring(library), &keys.current)
 }
 
 fn old_keys_aad(kind: u16, id: &[u8]) -> Vec<u8> {

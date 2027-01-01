@@ -248,15 +248,16 @@ fn the_files_of_a_backup_open_with_one_passphrase() {
 fn a_keyring_through_the_life_of_a_library() {
     let v1 = V1Keys::from_password("former password");
     let first = OpenKeyring::create("lib", "one", Some(v1.clone())).unwrap();
-    assert!(first.keyring().can_replace(None));
-    assert!(!first.keyring().can_replace(Some(first.keyring())));
+    assert!(first.keyring().can_replace("lib", None));
+    assert!(!first.keyring().can_replace("other", None));
+    assert!(!first.keyring().can_replace("lib", Some(first.keyring())));
     let known = first.to_remember("lib").unwrap();
     assert!(!known.v1_dropped);
 
     // Another passphrase: the former one no longer opens it.
     let second = first.with_passphrase("two").unwrap();
-    assert!(second.keyring().can_replace(Some(first.keyring())));
-    assert!(!second.keyring().can_replace(None));
+    assert!(second.keyring().can_replace("lib", Some(first.keyring())));
+    assert!(!second.keyring().can_replace("lib", None));
     let error = second.keyring().open("one").unwrap_err();
     assert_eq!(error.name(), "WrongPassphrase");
     assert_eq!(second.keyring().open("two").unwrap().keys(), first.keys());
@@ -285,6 +286,8 @@ fn a_keyring_through_the_life_of_a_library() {
     // Restored under another id: nothing is remembered before an admin confirms it, with
     // the right passphrase.
     assert!(fourth.to_remember("restored").is_none());
+    let error = fourth.writing_key("restored").unwrap_err();
+    assert_eq!(error.name(), "WrongObject");
     let error = fourth.with_library("restored", "tree").unwrap_err();
     assert_eq!(error.name(), "WrongPassphrase");
     let restored = fourth.with_library("restored", "three").unwrap();
@@ -295,9 +298,167 @@ fn a_keyring_through_the_life_of_a_library() {
     // The passphrase is lost: the recovery key opens it, and another one is chosen.
     let recovery_key = restored.keys().current.recovery_key();
     let lost = restored.keyring().open_with_recovery_key(&recovery_key);
-    let chosen = lost.unwrap().with_library("again", "four").unwrap();
+    let lost = lost.unwrap().without_v1_keys().unwrap();
+    let chosen = lost.with_library("again", "four").unwrap();
     let again = chosen.keyring().open("four").unwrap();
     assert_eq!(again.keys(), fourth.keys());
+}
+
+/// A writer that is refused or cut now and then, as a nonblocking socket, until it is told
+/// not to.
+struct Busy<'a>(Vec<u8>, usize, &'a std::cell::Cell<bool>);
+impl Write for Busy<'_> {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.1 += 1;
+        match self.1 % 3 {
+            0 => Err(std::io::ErrorKind::Interrupted.into()),
+            1 if self.2.get() => Err(std::io::ErrorKind::WouldBlock.into()),
+            _ => {
+                let size = buf.len().min(30_000);
+                self.0.extend_from_slice(&buf[..size]);
+                Ok(size)
+            }
+        }
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn a_write_that_failed_can_be_tried_again() {
+    let key = MasterKey::generate().unwrap();
+    let plain = pattern(3 * CHUNK + 5, 9);
+    let encryptor = ObjectEncryptor::new(&media()[0], &key).unwrap();
+    let busy = std::cell::Cell::new(true);
+    let mut writer = ObjectWriter::new(Busy(Vec::new(), 0, &busy), encryptor);
+    let (mut left, mut failures) = (&plain[..], 0);
+    while !left.is_empty() {
+        match writer.write(left) {
+            Ok(n) => left = &left[n..],
+            Err(_) => failures += 1,
+        }
+    }
+    while writer.flush().is_err() {
+        failures += 1;
+    }
+    assert!(failures > 3);
+    busy.set(false);
+    let stored = writer.finish().unwrap().0;
+    assert!(decrypt_object(&stored, &media(), &key).unwrap() == plain);
+}
+
+#[test]
+fn a_reader_gives_nothing_after_an_error() {
+    let key = MasterKey::generate().unwrap();
+    let plain = pattern(CHUNK + 5, 10);
+    let mut stored = encrypted(&key, &plain);
+    *stored.last_mut().unwrap() ^= 1;
+    let header = ObjectHeader::parse(&stored).unwrap();
+    let layout = header.layout(stored.len() as u64).unwrap();
+    // One read takes the end of a good chunk and the bad one.
+    let range = CHUNK as u64 - 5..CHUNK as u64 + 5;
+    let at = layout.stored_range(range.clone()).unwrap();
+    let cipher = header.cipher(&media(), &key).unwrap();
+    let decryptor = ObjectDecryptor::range(cipher, &layout, range).unwrap();
+    let mut reader = ObjectReader::new(part(&stored, at), decryptor);
+    let mut given = Vec::new();
+    let error = reader.read_to_end(&mut given).unwrap_err();
+    assert_eq!(Error::from(error).name(), "Damaged");
+    for _ in 0..3 {
+        reader.read(&mut [0; 10]).unwrap_err();
+    }
+}
+
+#[test]
+fn the_end_and_empty_ranges_take_nothing_more() {
+    let key = MasterKey::generate().unwrap();
+    for size in [0, 5, CHUNK] {
+        let stored = encrypted(&key, &pattern(size, 11));
+        let header = ObjectHeader::parse(&stored).unwrap();
+        let body = &stored[header.as_bytes().len()..];
+        let cipher = || header.cipher(&media(), &key).unwrap();
+        let mut out = Vec::new();
+
+        let mut whole = ObjectDecryptor::new(cipher());
+        whole.update_into(body, &mut out).unwrap();
+        whole.finish_into(&mut out).unwrap();
+        whole.finish_into(&mut out).unwrap();
+        assert_eq!(out.len(), size);
+        whole.update_into(b"x", &mut out).unwrap_err();
+
+        let layout = header.layout(stored.len() as u64).unwrap();
+        let end = size as u64;
+        let mut empty = ObjectDecryptor::range(cipher(), &layout, end..end).unwrap();
+        assert_eq!(empty.missing(), Some(0));
+        empty.finish_into(&mut out).unwrap();
+        empty.update_into(b"x", &mut out).unwrap_err();
+        assert_eq!(out.len(), size);
+
+        // The server says that the file is longer, or gives another part than the last.
+        let last = part(&stored, layout.last_chunk());
+        let longer = header.layout(stored.len() as u64 + 1);
+        if let Ok(longer) = longer {
+            cipher().check_size(&longer, last).unwrap_err();
+        }
+        cipher().check_size(&layout, &last[1..]).unwrap_err();
+    }
+}
+
+#[test]
+fn a_header_is_read_to_its_end_and_not_further() {
+    let key = MasterKey::generate().unwrap();
+    let stored = encrypted(&key, b"file");
+    let header = ObjectHeader::parse(&stored).unwrap().as_bytes().len();
+    let mut input = Cursor::new(&stored);
+    ObjectHeader::read(&mut input).unwrap();
+    assert_eq!(input.position(), header as u64);
+    for (size, name) in [
+        (0, "NotEncryptedV2"),
+        (7, "NotEncryptedV2"),
+        (8, "Truncated"),
+        (55, "Truncated"),
+        (56, "Truncated"),
+        (header - 1, "Truncated"),
+    ] {
+        let error = ObjectHeader::read(&mut &stored[..size]).unwrap_err();
+        assert_eq!(error.name(), name, "{size}");
+    }
+}
+
+#[test]
+fn a_cut_backup_is_truncated_and_not_malformed() {
+    let backup = BackupKey::create("passphrase").unwrap();
+    let encryptor = ObjectEncryptor::for_backup("b", &backup).unwrap();
+    let mut writer = ObjectWriter::new(Vec::new(), encryptor);
+    let infos = "a".repeat(3 * CHUNK);
+    writer.write_all(&backup_start(&infos).unwrap()).unwrap();
+    let stored = writer.finish().unwrap();
+    let mut input = &stored[..2 * CHUNK];
+    let header = ObjectHeader::read(&mut input).unwrap();
+    let cipher = header.cipher(&[Subject::backup("b")], &backup).unwrap();
+    let mut reader = ObjectReader::new(input, ObjectDecryptor::new(cipher));
+    let error = read_backup_infos(&mut reader).unwrap_err();
+    assert!(["Truncated", "Damaged"].contains(&error.name()));
+    let too_long = backup_start(&"a".repeat(16 * 1024 * 1024 + 1)).unwrap_err();
+    assert_eq!(too_long.name(), "InvalidFormat");
+}
+
+#[test]
+fn the_key_id_of_something_malformed_is_refused() {
+    let name = |result: Result<KeyId>| result.unwrap_err().name();
+    assert_eq!(name(text_key_id("v2.AAAAAAAAAAA")), "InvalidFormat");
+    assert_eq!(name(text_key_id("name")), "NotEncryptedV2");
+    let hash = keyed_hash(&MasterKey::generate().unwrap(), &[7; 32]);
+    assert_eq!(
+        name(keyed_hash_key_id(&hash[..hash.len() - 4])),
+        "InvalidFormat"
+    );
+    assert_eq!(
+        name(keyed_hash_key_id(&format!("{hash}AAAA"))),
+        "InvalidFormat"
+    );
+    assert_eq!(name(keyed_hash_key_id("v2.AAAA")), "NotEncryptedV2");
 }
 
 #[test]

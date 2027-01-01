@@ -419,9 +419,18 @@ impl ObjectCipher {
         })
     }
 
+    fn check_layout(&self, layout: &Layout) -> Result<()> {
+        if layout.chunk == self.chunk as u64 {
+            Ok(())
+        } else {
+            Err(Error::InvalidFormat("layout of another object"))
+        }
+    }
+
     /// The size of the plain file, proved by its last chunk ([`Layout::last_chunk`]). To
     /// call before a reader by ranges gives the size, or says that the file ends.
     pub fn check_size(&self, layout: &Layout, last_chunk: &[u8]) -> Result<u64> {
+        self.check_layout(layout)?;
         let index = layout.chunks - 1;
         if last_chunk.len() != layout.stored_chunk(index) {
             return Err(Error::Truncated);
@@ -583,6 +592,7 @@ impl ObjectDecryptor {
 
     /// Decrypts a range of the plain file, from the bytes at [`Layout::stored_range`].
     pub fn range(cipher: ObjectCipher, layout: &Layout, plain: Range<u64>) -> Result<Self> {
+        cipher.check_layout(layout)?;
         let chunks = layout.chunks_of(&plain)?;
         Ok(Self {
             index: chunks.start,

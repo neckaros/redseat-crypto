@@ -139,6 +139,7 @@ impl<R: AsyncRead + Unpin> AsyncRead for ObjectReader<R> {
         if buf.remaining() == 0 {
             return Poll::Ready(Ok(()));
         }
+        this.state.check()?;
         loop {
             if let Some(ready) = this.state.take(buf.remaining()) {
                 buf.put_slice(ready);

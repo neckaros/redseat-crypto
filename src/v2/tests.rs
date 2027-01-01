@@ -335,6 +335,57 @@ fn refused_keyrings() {
     }
 }
 
+/// The recovery key doesn't need the slot, even one this version can't use.
+#[test]
+fn a_recovery_key_opens_a_keyring_whose_slot_it_cant_use() {
+    let v = vectors();
+    let example = &list(&v, "keyrings")[0];
+    let keys = LibraryKeys {
+        current: master(&example["master"]),
+        older: Vec::new(),
+        v1: None,
+    };
+    for (at, value) in [(0, 2), (1, 0xff)] {
+        let mut slot = [1; 106];
+        slot[at] = value;
+        let slot = PasswordSlot::from_slice(&slot).unwrap();
+        let written =
+            OpenKeyring::write("lib", 1, slot, keys.clone(), Vec::new(), || Ok([0; 12])).unwrap();
+        written.keyring().open("passphrase").unwrap_err();
+        let recovery_key = keys.current.recovery_key();
+        let opened = written.keyring().open_with_recovery_key(&recovery_key);
+        assert_eq!(*opened.unwrap().keys(), keys);
+    }
+}
+
+#[test]
+fn a_keyring_takes_256_older_keys_and_keeps_what_it_doesnt_know() {
+    let keys = LibraryKeys {
+        current: MasterKey::generate().unwrap(),
+        older: (0..255).map(|_| MasterKey::generate().unwrap()).collect(),
+        v1: None,
+    };
+    let slot = PasswordSlot::create("one", SlotUse::Keyring("lib"), &keys.current).unwrap();
+    let unknown = vec![
+        (0, b"before".to_vec()),
+        (2, b"a".to_vec()),
+        (2, b"b".to_vec()),
+    ];
+    let random = super::primitives::random;
+    let first = OpenKeyring::write("lib", 1, slot, keys, unknown, random).unwrap();
+    let full = first.with_new_master_key("two").unwrap();
+    assert_eq!(full.keys().older.len(), 256);
+    let error = full.with_new_master_key("three").unwrap_err();
+    assert_eq!(error.name(), "InvalidFormat");
+    let last = full.with_passphrase("three").unwrap();
+    let last = last.with_library("restored", "three").unwrap();
+    let opened = last.keyring().open("three").unwrap();
+    assert_eq!(opened.keys(), full.keys());
+    let bytes = last.keyring().as_bytes();
+    assert_eq!(find(bytes, b"\x00\x00\x00\x06before"), 32);
+    find(bytes, b"\x00\x02\x00\x01a\x00\x02\x00\x01b");
+}
+
 #[test]
 fn rollbacks() {
     let v = vectors();
