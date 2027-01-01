@@ -15,6 +15,7 @@
 //! - [`sizes`]: encrypted size calculations.
 //! - `device` (feature `device`): the key pair of a device (X-Wing: X25519 and
 //!   ML-KEM-768 together).
+//! - `v2` (feature `v2`): the second version of the formats, for everything new.
 //! - `tokio` (feature `tokio`): the async adapters used by the server.
 //!
 //! The core is synchronous, free of any async runtime and builds for
@@ -37,6 +38,8 @@ pub mod sizes;
 pub mod text;
 #[cfg(feature = "tokio")]
 pub mod tokio;
+#[cfg(feature = "v2")]
+pub mod v2;
 
 pub use buffer::{decrypt_buffer, encrypt_buffer};
 pub use ctr::{CTR_NONCE_SIZE, CtrCipher, CtrDecryptReader, CtrEncryptWriter, Nonce};

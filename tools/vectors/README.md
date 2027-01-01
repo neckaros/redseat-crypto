@@ -50,3 +50,23 @@ by `encryptBuffer` outputs under a fixed IV. It also records `encryptText`,
 `decryptFile`/`decryptFileThumb` read every server CBC vector.
 
 Plaintexts are `byte i = (i * 7 + seed * 13 + 3) % 256` in both generators.
+
+## Version 2 (`v2.json`)
+
+`v2/gen.mjs` follows `docs/FORMAT_V2.md` with Node's crypto and hash-wasm's Argon2id, without this crate:
+what must be read, and what must be refused with which error. Its "random" bytes are fixed, so it writes
+the same file every time.
+
+```sh
+cd tools/vectors/v2
+npm install --no-save hash-wasm
+node gen.mjs ../../../tests/vectors/v2.json
+```
+
+`v2/reader` reads and refuses the same examples, written from the document alone and without this crate
+either:
+
+```sh
+cd tools/vectors/v2/reader
+cargo run -- ../../../../tests/vectors/v2.json
+```

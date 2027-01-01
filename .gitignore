@@ -4,3 +4,6 @@
 /tools/vectors/server/Cargo.lock
 /tools/vectors/server/server_vectors.json
 /tools/vectors/server/src/encryption.rs
+/tools/vectors/v2/node_modules
+/tools/vectors/v2/reader/target
+/tools/vectors/v2/reader/Cargo.lock

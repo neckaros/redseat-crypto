@@ -1,17 +1,17 @@
 [package]
 name = "redseat-crypto"
-version = "0.2.3"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.87"
 license = "MIT OR Apache-2.0"
 authors = ["arnaud jezequel"]
-description = "Redseat encryption formats (AES-256-CBC media files, AES-256-CTR library files, PBKDF2 keys) shared by the server and clients"
+description = "Redseat encryption formats (AES-256-GCM files, texts and keyrings, Argon2id passphrases, and the former AES-CBC and AES-CTR ones) shared by the server and clients"
 homepage = "https://github.com/neckaros/redseat-crypto/"
 readme = "README.md"
 repository = "https://github.com/neckaros/redseat-crypto/"
 keywords = ["redseat", "aes", "encryption"]
 categories = ["cryptography"]
-exclude = ["tools/"]
+exclude = ["docs/", "tools/"]
 
 [features]
 default = ["wasm_js"]
@@ -24,6 +24,19 @@ tokio = ["dep:tokio"]
 # The key of a device (`device`), for what devices send each other: X-Wing, the
 # post-quantum hybrid of X25519 and ML-KEM-768.
 device = ["dep:x-wing", "dep:ml-kem", "dep:zeroize"]
+# The second version of the formats (`v2`): one random key per library, AES-256-GCM in
+# chunks, Argon2id passphrases, recovery key.
+v2 = [
+    "dep:aes-gcm",
+    "dep:argon2",
+    "dep:hkdf",
+    "dep:hmac",
+    "dep:serde_json",
+    "dep:sha2",
+    "dep:subtle",
+    "dep:unicode-normalization",
+    "dep:zeroize",
+]
 
 [dependencies]
 # Same RustCrypto releases as the Redseat server, so both share one build.
@@ -40,6 +53,16 @@ x-wing = { version = "0.1.1", default-features = false, features = ["zeroize"], 
 ml-kem = { version = "0.3.7", default-features = false, optional = true }
 zeroize = { version = "1.8", default-features = false, features = ["alloc"], optional = true }
 tokio = { version = "1", default-features = false, features = ["io-util", "fs"], optional = true }
+# `v2`. These releases use the AES instructions of ARM processors without a build flag,
+# which the ones above don't.
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc", "zeroize"], optional = true }
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"], optional = true }
+hkdf = { version = "0.13", default-features = false, optional = true }
+hmac = { version = "0.13", default-features = false, optional = true }
+sha2 = { version = "0.11", default-features = false, optional = true }
+subtle = { version = "2.6", default-features = false, optional = true }
+unicode-normalization = { version = "0.1", default-features = false, optional = true }
+serde_json = { version = "1", optional = true }
 
 [dev-dependencies]
 hex = "0.4"
@@ -53,3 +76,10 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Argon2id reads and writes 64 MiB several times: far too slow without optimizations.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
