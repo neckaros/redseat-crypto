@@ -47,7 +47,7 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --all-features --locked -- -D warnings
       - name: Check wasm
-        run: cargo check --locked --target wasm32-unknown-unknown
+        run: cargo check --locked --target wasm32-unknown-unknown --features v2
       - name: Check wasm with a host's getrandom backend
         env:
           RUSTFLAGS: --cfg getrandom_backend="custom"

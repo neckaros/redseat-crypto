@@ -6,6 +6,7 @@ one crate for the server and the Rust clients. Byte-compatible with the server
 `encryption.ts`): the tests run against vectors produced by both.
 
 - Synchronous core, no async runtime, builds for `wasm32-unknown-unknown`.
+- Feature `v2`: the second version of the formats, for everything new ([below](#second-version-feature-v2)).
 - Feature `tokio`: the `AsyncRead`/`AsyncWrite` adapters used by the server.
 - Maintained RustCrypto crates (`aes`, `cbc`, `ctr`, `pbkdf2`, `sha1`).
 
@@ -117,6 +118,58 @@ let mut range = CtrDecryptReader::new_at_offset(input_at_16_plus_offset, &key, &
 `estimated_encrypted_size(file, thumb, infos)` (whole CBC media file, exact),
 `ctr_encrypted_size`, `ctr_plaintext_size`.
 
+## Second version (feature `v2`)
+
+`redseat_crypto::v2`. A random key per library, AES-256-GCM everywhere, so that what was
+changed, cut, moved or given for something else is refused, and Argon2id for the passphrases.
+[docs/FORMAT_V2.md](https://github.com/neckaros/redseat-crypto/blob/main/docs/FORMAT_V2.md)
+says exactly which bytes are written. The first version above is unchanged, and nothing of one
+can be taken for the other (`is_object`, `is_encrypted_text`).
+
+```rust
+use redseat_crypto::v2::*;
+
+// The keys of a library, behind its passphrase. The server keeps the keyring, not the keys.
+let keyring = OpenKeyring::create("library id", "passphrase", None)?;
+let paper = keyring.keys().current.recovery_key();          // 56 characters to write down
+let opened = Keyring::parse(keyring.keyring().as_bytes())?.open("passphrase")?;
+opened.check_known(&what_this_device_remembers)?;           // not an older one
+let to_keep = opened.to_remember("library id");             // none for the keyring of another library
+let keys = opened.keys();                                   // to read
+let key = opened.writing_key("library id")?;                // to write
+
+// Files. The reader says what it expects.
+let mut writer = ObjectWriter::new(output, ObjectEncryptor::new(&Subject::media("id"), key)?);
+std::io::copy(&mut input, &mut writer)?;
+writer.finish()?;                                           // without it, the file is refused
+
+let header = ObjectHeader::read(&mut stored)?;
+let cipher = header.cipher(&[Subject::media("id")], keys)?;
+std::io::copy(&mut ObjectReader::new(stored, ObjectDecryptor::new(cipher)), &mut output)?;
+
+// A range: read the bytes at `layout.stored_range(range)` of the stored file.
+let layout = header.layout(stored_size)?;
+let cipher = header.cipher(&[Subject::media("id")], keys)?;
+let decryptor = ObjectDecryptor::range(cipher, &layout, 1_000_000..2_000_000)?;
+
+// Names, the record of a media, and what stands for the hash of its file.
+let name = encrypt_text(key, ItemType::Tag, "Holidays")?;
+let record = encrypt_record(key, "id", &json_object)?;
+let hash = keyed_hash(key, &sha256);
+```
+
+| | |
+|---|---|
+| `OpenKeyring` | `with_passphrase`, `with_new_master_key`, `with_library` (restored under another id), `without_v1_keys`: each gives the next keyring to send to the server |
+| `Keyring::open_with_recovery_key` | opens it without the passphrase |
+| `BackupKey` | the key and passphrase of a backup, the same for all its files; `ObjectEncryptor::for_backup` |
+| `ObjectHeader::check_upload`, `Keyring::can_replace` | what a server checks without any key |
+| `ObjectCipher::check_size` | proves the size the server gives, before telling it to a player |
+| `v2::async_io` (with `tokio`) | `read_header`, `ObjectWriter`, `ObjectReader`, `read_backup_infos` |
+| `Error::name` | the name of an error in the format, the same in every implementation |
+
+Opening a passphrase takes about 0.1 s and 64 MiB of memory: keep it away from async threads.
+
 ## Feature `device`
 
 `device::DeviceKey`, the key pair of a device, for what a user's devices will send each
@@ -186,11 +239,12 @@ RUSTFLAGS='--cfg getrandom_backend="custom"'   cargo check --target wasm32-unkno
 cargo test
 cargo test --features tokio
 cargo test --features device
+cargo test --features v2
 ```
 
 `tests/vectors/server.json` and `ts.json` were produced by the server code and the TS
 client; see `tools/vectors/README.md` to regenerate them. `xwing.json` holds the vectors of
-the X-Wing draft.
+the X-Wing draft, `v2.json` what must be read and what must be refused in the second version.
 
 ## License
 
