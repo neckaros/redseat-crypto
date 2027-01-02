@@ -6,7 +6,7 @@ use super::error::{Error, Result};
 use super::object::{OBJECT_START_SIZE, ObjectDecryptor, ObjectEncryptor, ObjectHeader};
 
 pub(super) const READ_SIZE: usize = 64 * 1024;
-/// The infos of a media in a backup.
+/// What a file of a backup says it is.
 const MAX_INFOS: usize = 16 * 1024 * 1024;
 
 impl ObjectHeader {
@@ -204,8 +204,8 @@ impl ReadState {
     }
 }
 
-/// What a file of a backup starts with, before the file itself: the infos of the media,
-/// in JSON, or nothing.
+/// What a file of a backup starts with, before the file itself: what it is, in JSON, or
+/// nothing.
 pub fn backup_start(infos: &str) -> Result<Vec<u8>> {
     match u32::try_from(infos.len()) {
         Ok(length) if infos.len() <= MAX_INFOS => {

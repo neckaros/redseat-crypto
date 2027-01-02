@@ -172,9 +172,11 @@ In this order, stopping at the first failure:
 - Kind 1: the file, nothing else. Its type and everything known about it are in the record (§7), or in the
   server's database for a server-managed library.
 - Kind 2: the image file. Its type is read from its first bytes.
-- Kind 3: `u32 length ‖ infos ‖ file`. `infos` is the media's JSON (at most 16 MiB), or empty with length 0.
-  A library backup (`.rslibrary`) is `file`, with its own prefix unchanged. Fewer than 4 bytes, or a length
-  over the limit or over what follows, is `InvalidFormat`.
+- Kind 3: `u32 length ‖ infos ‖ file`. `infos` is the JSON that says what the file is (at most 16 MiB), or
+  empty with length 0: a media, a library, the database or the configuration of a server (`BackupFileInfos`
+  of `rs-plugin-common-interfaces`, which this crate doesn't read). A library backup (`.rslibrary`) is
+  `file`, with its own prefix unchanged. Fewer than 4 bytes, or a length over the limit or over what follows,
+  is `InvalidFormat`.
 
 ### 3.8 What the server checks
 
